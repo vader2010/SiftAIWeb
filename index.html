@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiftAI — Calorie tracking that reads the label</title>
+<meta name="description" content="SiftAI tracks your calories, macros and meals — and screens every ingredient against your allergies and dietary restrictions. Scan a label, get an answer you can trust.">
+<meta name="theme-color" content="#F7F7F5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231E513A'/%3E%3Cpath d='M9 23c0-8 6-13 14-13 0 8-6 13-14 13Z' fill='none' stroke='%23E6EFEA' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9 23 19 13' stroke='%23E6EFEA' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='23.5' cy='23' r='2' fill='%238A3D8A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-leaf" viewBox="0 0 24 24">
+    <path d="M4.5 19.5C4.5 11 10.5 5 19.5 5c0 9-6 15-15 15Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M4.5 19.5 15 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24">
+    <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.5 19 6v6c0 4.4-3 7.6-7 8.5-4-.9-7-4.1-7-8.5V6l7-2.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="m9 11.8 2.1 2.1L15.4 9.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-ring" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="38 14" transform="rotate(-40 12 12)"/>
+    <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24">
+    <path d="M12 3.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M18 16.5c.3 1.9 1.3 2.9 3.2 3.2-1.9.3-2.9 1.3-3.2 3.2-.3-1.9-1.3-2.9-3.2-3.2 1.9-.3 2.9-1.3 3.2-3.2Z" fill="currentColor" opacity=".55"/>
+  </symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21s6.5-5.6 6.5-10.4A6.5 6.5 0 0 0 5.5 10.6C5.5 15.4 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="12" cy="10.4" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="m5 12.6 4.4 4.4L19 6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path d="M4.5 12h14M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M10.4 9.2v5.6l4.5-2.8-4.5-2.8Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24">
+    <path d="M12 4.5 21 20H3l9-15.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M12 10v4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="12" cy="17.2" r="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24">
+    <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="SiftAI home">
+      <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-leaf"/></svg></span>
+      <span class="brand-name">Sift<span class="brand-ai">AI</span></span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#allergens">Allergens</a>
+      <a href="#ai">AI insights</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn btn-ghost nav-login" href="#start">Log in</a>
+      <a class="btn btn-primary" href="#start">Start free</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+        <svg class="ico ico-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="ico ico-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy reveal">
+        <span class="pill pill-ai"><span class="pill-dot" aria-hidden="true"></span>Allergy-aware nutrition</span>
+        <h1>Count your calories.<br><em>Never miss an allergen.</em></h1>
+        <p class="lede">SiftAI logs your meals, macros and daily targets like a calorie tracker should — then reads every ingredient against your allergies and dietary rules, before you take a bite.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#start">Start tracking free <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#how"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>See how it works</a>
+        </div>
+        <ul class="hero-notes">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Free 14-day trial</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No card required</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Barcode &amp; menu scans</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual reveal">
+        <div class="float-chip" aria-hidden="true">
+          <span class="float-chip-dot"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+          Gluten-free · verified
+        </div>
+
+        <div class="app-card">
+          <div class="app-top">
+            <div>
+              <p class="app-eyebrow">Today · Wed 3 Dec</p>
+              <p class="app-title">Daily summary</p>
+            </div>
+            <div class="seg" aria-hidden="true">
+              <span class="is-active">Daily</span>
+              <span>Trends</span>
+            </div>
+          </div>
+
+          <div class="ring-row">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" class="ring-track"/>
+                <circle cx="60" cy="60" r="52" class="ring-fill" style="stroke-dasharray:326.7;stroke-dashoffset:96"/>
+              </svg>
+              <div class="ring-center">
+                <strong>1,480</strong>
+                <span>of 2,100 kcal</span>
+              </div>
+            </div>
+            <div class="ring-legend">
+              <div class="legend-head">
+                <span class="legend-big">620 left</span>
+                <span class="legend-tag">On track</span>
+              </div>
+              <div class="macro">
+                <div class="macro-top"><span>Protein</span><span>96 / 130 g</span></div>
+                <div class="macro-bar"><i style="width:74%"></i></div>
+              </div>
+              <div class="macro">
+                <div class="macro-top"><span>Carbs</span><span>152 / 230 g</span></div>
+                <div class="macro-bar"><i style="width:66%"></i></div>
+              </div>
+              <div class="macro">
+                <div class="macro-top"><span>Fat</span><span>48 / 70 g</span></div>
+                <div class="macro-bar"><i style="width:69%"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <ul class="meal-list">
+            <li class="meal">
+              <span class="meal-time">08:10</span>
+              <span class="meal-name">Overnight oats<em>Blueberries, chia</em></span>
+              <span class="meal-kcal">380</span>
+            </li>
+            <li class="meal">
+              <span class="meal-time">12:40</span>
+              <span class="meal-name">Chicken &amp; quinoa bowl<em>No flags</em></span>
+              <span class="meal-kcal">520</span>
+            </li>
+            <li class="meal meal-flag">
+              <span class="meal-time">15:20</span>
+              <span class="meal-name">Granola bar<em class="flag-text">Contains hazelnut</em></span>
+              <span class="meal-kcal">190</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="float-ai">
+          <p class="float-ai-head"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>SiftAI insight</p>
+          <p class="float-ai-text">That bar has <strong>hazelnut</strong> — outside your tree-nut profile. Three safe swaps in this aisle.</p>
+          <span class="chip chip-ai">3 swaps</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diet strip -->
+  <section class="strip" aria-label="Supported diets and exclusions">
+    <div class="wrap">
+      <p class="strip-label">Built around the rules you actually live by</p>
+    </div>
+    <div class="marquee">
+      <div class="marquee-track">
+        <span class="tag">Gluten-free</span><span class="tag">Tree nut-free</span><span class="tag">Dairy-free</span><span class="tag">Vegan</span><span class="tag">Vegetarian</span><span class="tag">Halal</span><span class="tag">Kosher</span><span class="tag">Low FODMAP</span><span class="tag">Shellfish-free</span><span class="tag">Egg-free</span><span class="tag">Soy-free</span><span class="tag">Sesame-free</span><span class="tag">Pescatarian</span><span class="tag">Keto</span>
+        <span class="tag" aria-hidden="true">Gluten-free</span><span class="tag" aria-hidden="true">Tree nut-free</span><span class="tag" aria-hidden="true">Dairy-free</span><span class="tag" aria-hidden="true">Vegan</span><span class="tag" aria-hidden="true">Vegetarian</span><span class="tag" aria-hidden="true">Halal</span><span class="tag" aria-hidden="true">Kosher</span><span class="tag" aria-hidden="true">Low FODMAP</span><span class="tag" aria-hidden="true">Shellfish-free</span><span class="tag" aria-hidden="true">Egg-free</span><span class="tag" aria-hidden="true">Soy-free</span><span class="tag" aria-hidden="true">Sesame-free</span><span class="tag" aria-hidden="true">Pescatarian</span><span class="tag" aria-hidden="true">Keto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- The gap -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">The gap</span>
+        <h2>Most trackers count the calories.<br><span class="accent">Very few read the label.</span></h2>
+        <p class="section-sub">If you're eating around an allergy or a restriction, a perfect macro day can still be a bad day. SiftAI treats safety as part of nutrition — not a separate app, a notes file, or a guess.</p>
+      </div>
+      <div class="gap-grid">
+        <article class="gap-card reveal">
+          <span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-ring"/></svg></span>
+          <h3>Calories without context</h3>
+          <p>A number tells you how much you ate. It says nothing about whether you should have.</p>
+        </article>
+        <article class="gap-card reveal">
+          <span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg></span>
+          <h3>Ingredients in fine print</h3>
+          <p>Allergens hide behind words like casein, semolina and “natural flavouring”. Nobody should need a chemistry degree in aisle six.</p>
+        </article>
+        <article class="gap-card reveal">
+          <span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span>
+          <h3>Restrictions as an afterthought</h3>
+          <p>Most apps let you mute a few foods. Few understand that a shared fryer or a “may contain” note is the part that actually matters.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section feat-section" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Features</span>
+        <h2>One profile. Every plate.</h2>
+        <p class="section-sub">Calorie tracking, allergen screening and daily targets that share the same brain — so nothing you log goes unchecked.</p>
+      </div>
+
+      <div class="bento">
+        <article class="feat feat-scan reveal">
+          <div class="feat-copy">
+            <span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg></span>
+            <h3>Scan it. Sift it.</h3>
+            <p>Point your camera at a label, a barcode or a menu. SiftAI pulls the ingredients, flags anything on your list, and suggests what to eat instead — before it reaches your day's totals.</p>
+            <span class="chip chip-ai">Smart Scan · included</span>
+          </div>
+          <div class="scan-mock" aria-hidden="true">
+            <div class="scan-frame">
+              <div class="scan-barcode"></div>
+              <span class="scan-line"></span>
+            </div>
+            <div class="scan-result">
+              <span class="scan-result-label">Detected</span>
+              <div class="scan-chips">
+                <span class="chip chip-warn">Hazelnut</span>
+                <span class="chip">Oats</span>
+                <span class="chip">Honey</span>
+                <span class="chip">Sea salt</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feat feat-shield reveal">
+          <span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+          <h3>Allergy Shield</h3>
+          <p>Fourteen common allergens plus your own custom list. SiftAI warns you before you log, and remembers every ingredient it has already cleared.</p>
+          <div class="shield-chips" aria-hidden="true">
+            <span class="chip">Gluten-free</span>
+            <span class="chip chip-warn">Tree nuts</span>
+            <span class="chip">Dairy-free</span>
+            <span class="chip">Soy-free</span>
+            <span class="chip chip-dashed">+ Add your own</span>
+          </div>
+        </article>
+
+        <article class="feat reveal">
+          <span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-ring"/></svg></span>
+          <h3>Targets that flex</h3>
+          <p>Calories and macros tuned to your goal, not a template. The ring fills as you log — and the numbers stay honest.</p>
+          <div class="mini-ring" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" class="ring-track"/>
+              <circle cx="60" cy="60" r="52" class="ring-fill" style="stroke-dasharray:326.7;stroke-dashoffset:98"/>
+            </svg>
+            <span>1,480</span>
+          </div>
+        </article>
+
+        <article class="feat feat-ai reveal">
+          <span class="ico-chip ico-chip-ai"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg></span>
+          <h3>Patterns, not just numbers</h3>
+          <p>SiftAI connects what you eat to how you feel — <strong>low iron on meat-free weeks</strong>, late snacking on long days — and suggests one change at a time.</p>
+          <p class="ai-foot">Weekly digest · every Sunday</p>
+        </article>
+
+        <article class="feat reveal">
+          <span class="ico-chip"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg></span>
+          <h3>Menus, decoded</h3>
+          <p>Check a restaurant before you arrive. See which dishes fit your rules, which need a swap, and exactly what to ask the kitchen.</p>
+          <div class="menu-mock" aria-hidden="true">
+            <div class="menu-row">
+              <span>Pesto chicken wrap</span>
+              <span class="dot dot-warn"></span>
+            </div>
+            <div class="menu-row">
+              <span>Grilled chicken bowl</span>
+              <span class="dot dot-ok"></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section how" id="how">
+    <div class="wrap how-grid">
+      <div class="how-copy reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>Set it once.<br>Sift it every time.</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-num">01</span>
+            <div>
+              <h3>Build your profile</h3>
+              <p>Add your allergies, intolerances and dietary rules, then set a calorie and macro goal. Two minutes, no food diary required.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <div>
+              <h3>Scan, search or log</h3>
+              <p>Snap a label, scan a barcode, search a dish or import a recipe. SiftAI checks each ingredient as it goes in — no extra step.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <div>
+              <h3>Eat with a clear answer</h3>
+              <p>Green means it fits your profile and your day. A flag tells you exactly what conflicts, and what to order instead.</p>
+            </div>
+          </li>
+        </ol>
+        <a class="link-arrow" href="#start">Create your profile <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <div class="how-media reveal">
+        <img src="assets/food-flatlay.jpg" alt="A quinoa, spinach and avocado bowl on a linen tablecloth, with a fork beside it" width="1392" height="752" loading="lazy">
+        <div class="media-badge">
+          <span class="media-badge-dot"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <div>
+            <strong>Scanned · 8 ingredients</strong>
+            <span>No flags against your profile</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI -->
+  <section class="section ai-section" id="ai">
+    <div class="wrap">
+      <div class="ai-panel reveal">
+        <div class="ai-copy">
+          <span class="eyebrow eyebrow-ai">SiftAI intelligence</span>
+          <h2>Ask before you eat.</h2>
+          <p class="section-sub">Ingredient lists are written for regulators, not for people. SiftAI translates them — cross-contamination notes, hidden derivatives, ambiguous “spices” — and answers in plain language, against your profile.</p>
+          <div class="profile-chips">
+            <span class="chip chip-ai">Tree nut allergy</span>
+            <span class="chip chip-ai">Dairy-free</span>
+            <span class="chip chip-ai">Gluten-free</span>
+            <span class="chip chip-ai">Low FODMAP</span>
+          </div>
+          <p class="ai-disclaimer">SiftAI supports your choices. It isn't medical advice — always confirm with the kitchen or manufacturer.</p>
+        </div>
+
+        <div class="chat-card">
+          <div class="chat-head">
+            <span class="brand-mark brand-mark-sm"><svg class="ico" aria-hidden="true"><use href="#i-leaf"/></svg></span>
+            <div>
+              <strong>SiftAI</strong>
+              <span>Reading Delaney's menu</span>
+            </div>
+            <span class="chat-live">Live</span>
+          </div>
+
+          <div class="chat-body">
+            <div class="bubble bubble-user">
+              <span class="bubble-label">You</span>
+              <p>Is the pesto chicken wrap at Delaney's okay for me?</p>
+            </div>
+            <div class="bubble bubble-ai">
+              <span class="bubble-label bubble-label-ai"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>SiftAI</span>
+              <p>Not quite. The wrap is dairy-free, but the pesto contains <mark>pine nuts</mark> — flagged on your tree-nut profile. The kitchen also notes a <mark>shared fryer</mark> with gluten items.</p>
+              <p>Ask for the grilled chicken bowl instead: it clears all three of your rules and leaves room in today's calories.</p>
+              <div class="chat-tags">
+                <span class="chip chip-warn">Pine nuts · flagged</span>
+                <span class="chip chip-ok">Dairy-free · clear</span>
+                <span class="chip chip-warn">Gluten · shared fryer</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Allergens -->
+  <section class="section allergens" id="allergens">
+    <div class="wrap">
+      <div class="section-head section-head-center reveal">
+        <span class="eyebrow">Coverage</span>
+        <h2>Fourteen common allergens.<br><span class="accent">Plus your own list.</span></h2>
+        <p class="section-sub">SiftAI screens the big fourteen out of the box, and any custom ingredient you add — including the ones that never make the label.</p>
+      </div>
+
+      <ul class="allergen-list reveal">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Milk</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Eggs</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fish</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Crustaceans</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Tree nuts</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Peanuts</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Wheat</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Soy</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Sesame</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Gluten</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Celery</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Mustard</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Sulphites</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Lupin</li>
+        <li class="allergen-custom"><span aria-hidden="true">+</span>Add your own</li>
+      </ul>
+
+      <p class="allergen-note reveal">Reads “may contain” and shared-equipment warnings, too.</p>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section quotes">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Why people switch</span>
+        <h2>From “is this safe?” to “already checked.”</h2>
+      </div>
+      <div class="quote-grid">
+        <figure class="quote reveal">
+          <blockquote>“I used to run a calorie app and a notes file of safe foods side by side. SiftAI replaced both in an afternoon.”</blockquote>
+          <figcaption><span class="avatar">PN</span><span><strong>Priya N.</strong><em>Tree-nut allergy</em></span></figcaption>
+        </figure>
+        <figure class="quote reveal">
+          <blockquote>“It flagged a ‘dairy-free’ yoghurt that listed casein. I'd been eating it for months without knowing.”</blockquote>
+          <figcaption><span class="avatar">ML</span><span><strong>Marcus L.</strong><em>Dairy intolerance</em></span></figcaption>
+        </figure>
+        <figure class="quote reveal">
+          <blockquote>“The menu search is the part I didn't know I needed. I decide what to order before I even arrive.”</blockquote>
+          <figcaption><span class="avatar">ER</span><span><strong>Elena R.</strong><em>Coeliac</em></span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section cta-section" id="start">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div class="cta-rings" aria-hidden="true">
+          <svg viewBox="0 0 400 400">
+            <circle cx="200" cy="200" r="196" fill="none" stroke="currentColor" stroke-width="1"/>
+            <circle cx="200" cy="200" r="150" fill="none" stroke="currentColor" stroke-width="1"/>
+            <circle cx="200" cy="200" r="104" fill="none" stroke="currentColor" stroke-width="1"/>
+            <circle cx="200" cy="200" r="58" fill="none" stroke="currentColor" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="cta-copy">
+          <span class="eyebrow eyebrow-light">Start today</span>
+          <h2>Eat well. Eat safe.<br>Start tonight.</h2>
+          <p>Set up your profile, scan your first label, and see what SiftAI catches. Free for 14 days.</p>
+        </div>
+        <div class="cta-form-wrap">
+          <form class="cta-form" id="signupForm" novalidate>
+            <label class="sr-only" for="email">Email address</label>
+            <div class="field">
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+              <button class="btn btn-cream" type="submit">Get started</button>
+            </div>
+            <p class="form-note" id="formNote" role="status">Free 14-day trial · No card required · Cancel anytime</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="SiftAI home">
+          <span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-leaf"/></svg></span>
+          <span class="brand-name">Sift<span class="brand-ai">AI</span></span>
+        </a>
+        <p>Calorie tracking that reads the label. Built for people eating around allergies, intolerances and restrictions.</p>
+      </div>
+      <nav class="footer-col" aria-label="Product">
+        <h4>Product</h4>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#allergens">Allergen coverage</a>
+        <a href="#ai">AI insights</a>
+      </nav>
+      <nav class="footer-col" aria-label="Company">
+        <h4>Company</h4>
+        <a href="#top">About</a>
+        <a href="#top">Journal</a>
+        <a href="#top">Careers</a>
+        <a href="#top">Press kit</a>
+      </nav>
+      <nav class="footer-col" aria-label="Support">
+        <h4>Support</h4>
+        <a href="#top">Help centre</a>
+        <a href="#top">Contact</a>
+        <a href="#top">Privacy</a>
+        <a href="#top">Terms</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 SiftAI. All rights reserved.</p>
+      <p>Made for careful eaters.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
